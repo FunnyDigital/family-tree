@@ -1,0 +1,57 @@
+# ZimaOS — Apps → "+" → Install app → Import / via YAML (paste this file)
+#
+# The image paths below are ready to use (ghcr.io/funnydigital/...) and public.
+#
+# Check these before installing:
+#   /DATA/AppData/family-tree/data → where the database + photos live on the NAS
+#   SECRET_KEY, ADMIN_PASSWORD and SITE_TITLE
+#
+# Both services live in the same compose project, so the frontend reaches the
+# backend at http://backend:8000 — no network block needed.
+#
+# To update later: rebuild the images (push to GitHub), then open the app in
+# ZimaOS and press Update — pull_policy: always fetches the newest image.
+
+name: family-tree
+
+services:
+  backend:
+    image: ghcr.io/funnydigital/family-tree-backend:latest
+    pull_policy: always
+    environment:
+      - DATA_DIR=/app/data
+      - SECRET_KEY=change-this-to-a-long-random-string
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=admin
+      - SITE_TITLE=Our Family Tree
+      - SEED_DEMO_DATA=false
+    volumes:
+      - /DATA/AppData/family-tree/data:/app/data
+    restart: unless-stopped
+
+  frontend:
+    image: ghcr.io/funnydigital/family-tree-frontend:latest
+    pull_policy: always
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  main: frontend
+  author: FunnyDigital
+  category: Utilities
+  description:
+    en_us: Self-hosted family tree — people, relationships, marriages and photos.
+  developer: FunnyDigital
+  icon: ""
+  port_map: "8080"
+  scheme: http
+  index: /
+  store_app_id: family-tree
+  title:
+    en_us: Family Tree

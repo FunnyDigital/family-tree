@@ -4,7 +4,7 @@ A self-hosted family tree website. Browse an interactive tree, open any person f
 photographs, biodata and written story, and sign in as an admin to add and edit everything.
 
 Built with **FastAPI + SQLite** on the back end and **Vue 3 + Tailwind** on the front, packaged as
-two Docker containers so it deploys to a TrueNAS server with a single command.
+two Docker containers so it deploys to a TrueNAS or ZimaOS server with a single command.
 
 ---
 
@@ -149,6 +149,40 @@ example pool `tank`, name `apps/family-tree`). Note its path, e.g. `/mnt/tank/ap
 press **Restart** — the `pull_policy: always` setting fetches the newest `latest`.
 
 > Want a domain name or HTTPS? Point your existing reverse proxy at `http://<truenas-ip>:8080`.
+> Nothing in the app needs changing.
+
+---
+
+## Install on ZimaOS (one click)
+
+Same two images, pasted into ZimaOS's app importer — no terminal, no building on the NAS.
+
+### Install
+
+1. In ZimaOS go to **Apps → “+” → Install app → Import YAML** (wording varies slightly by
+   version — it's the paste-a-compose-file option).
+2. Paste the contents of `deploy/zimaos-custom-app.yaml` and change two things:
+   - the data path → `/DATA/AppData/family-tree/data` (or any folder on your `/DATA` pool)
+   - `SECRET_KEY`, `ADMIN_PASSWORD`, and `SITE_TITLE`
+3. Click **Install**. ZimaOS pulls both images and starts the app.
+4. Open `http://<zimaos-ip>:8080` and sign in at `/login`. The app also appears on your ZimaOS
+   desktop with a link straight to it.
+
+**Updating later:** push a change to GitHub; when the workflow finishes, open the app in ZimaOS
+and press **Update** — the `pull_policy: always` setting fetches the newest `latest`.
+
+### Moving your data from TrueNAS
+
+If you ran the app on TrueNAS before, your database and photos live in one folder. Copy it across
+before installing on ZimaOS:
+
+```bash
+scp -r admin@<truenas-ip>:/mnt/tank/apps/family-tree/data/ <you>@<zimaos-ip>:/DATA/AppData/family-tree/data/
+```
+
+(or drag it over with SMB — the contents are `family.db` and an `uploads/` folder).
+
+> Want a domain name or HTTPS? Point your existing reverse proxy at `http://<zimaos-ip>:8080`.
 > Nothing in the app needs changing.
 
 ---
@@ -354,7 +388,8 @@ family-tree/
 ├── docker-compose.yml          # build locally (the SSH path)
 ├── .env.example
 ├── deploy/
-│   └── truenas-custom-app.yaml # paste into TrueNAS → Apps → Custom App
+│   ├── zimaos-custom-app.yaml   # paste into ZimaOS → Apps → Import YAML
+│   └── truenas-custom-app.yaml  # paste into TrueNAS → Apps → Custom App
 ├── .github/workflows/
 │   └── build-images.yml        # builds + publishes both images to GHCR
 ├── backend/
