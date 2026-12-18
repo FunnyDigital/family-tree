@@ -48,7 +48,7 @@ x-casaos:
   description:
     en_us: Self-hosted family tree — people, relationships, marriages and photos.
   developer: FunnyDigital
-  icon: ""
+  icon: https://raw.githubusercontent.com/FunnyDigital/family-tree/main/frontend/public/icon.svg
   port_map: "8080"
   scheme: http
   index: /
